@@ -174,6 +174,96 @@
       letter-spacing: -3px;
     }
 
+    .main-money {
+      width: 100%;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      gap: 18px;
+
+      border: none;
+
+      background: transparent;
+      color: inherit;
+
+      font-family: inherit;
+
+      padding: 0;
+
+      cursor: pointer;
+    }
+
+    .main-money .percent {
+      white-space: nowrap;
+    }
+
+    .remain-label {
+      margin-left: 6px;
+
+      font-size: 24px;
+
+      letter-spacing: -1px;
+    }
+
+    .over .percent,
+    .past-money.over {
+      color: #ff3b30;
+    }
+
+    .over .battery {
+      border-color: #ff3b30;
+    }
+
+    .past-title {
+      margin-top: 12px;
+
+      font-size: 14px;
+      font-weight: 600;
+
+      color: #777777;
+    }
+
+    .past-day summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding: 14px 4px;
+
+      font-size: 15px;
+      font-weight: 600;
+
+      list-style: none;
+
+      cursor: pointer;
+    }
+
+    .past-day summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .past-date::before {
+      content: "▸";
+
+      display: inline-block;
+
+      margin-right: 8px;
+    }
+
+    .past-day[open] .past-date::before {
+      transform: rotate(90deg);
+    }
+
+    .past-money {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .past-day .history-item {
+      margin-bottom: 8px;
+    }
+
     .money {
       font-size: 17px;
       color: #777777;
@@ -402,6 +492,23 @@
       font-weight: 700;
     }
 
+    .amount-field {
+      display: flex;
+      align-items: center;
+
+      gap: 10px;
+
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .amount-field input {
+      min-width: 0;
+
+      font-size: 20px;
+      font-weight: 700;
+    }
+
     .memo-input {
       width: 100%;
       min-height: 120px;
@@ -457,6 +564,11 @@
     .memo-save {
       background: #111111;
       color: white;
+    }
+
+    .memo-delete {
+      background: #f3f3f3;
+      color: #ff3b30;
     }
 
     .history-memo {
@@ -539,22 +651,17 @@
     font-variant-numeric: tabular-nums;
   }
 
-    .rate-btn {
-      width: 100%;
-
-      height: 46px;
-
+    .rate-info {
       margin-top: 14px;
 
-      border: none;
-      border-radius: 16px;
+      text-align: center;
 
-      background: #f4f4f4;
+      font-size: 13px;
+      font-weight: 500;
 
-      font-size: 15px;
-      font-weight: 600;
+      color: #777777;
 
-      cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
 
   html,
@@ -598,8 +705,7 @@
   }
 
   .undo-btn,
-  .sub-btn,
-  .rate-btn {
+  .sub-btn {
     background: #2a2a2d;
     color: #ffffff;
   }
@@ -611,6 +717,8 @@
 
   .history-total-label,
   .history-left,
+  .rate-info,
+  .past-title,
   .undo-text {
     color: #a1a1aa;
   }
@@ -627,6 +735,16 @@
 
   .battery {
     border-color: #2a2a2d;
+    background: #1c1c1e;
+  }
+
+  .over .percent,
+  .past-money.over {
+    color: #ff453a;
+  }
+
+  .over .battery {
+    border-color: #ff453a;
   }
 
   .battery::after {
@@ -659,6 +777,11 @@
     color: #ffffff;
   }
 
+  .memo-delete {
+    background: #2a2a2d;
+    color: #ff453a;
+  }
+
   .memo-save {
     background: #ffffff;
     color: #000000;
@@ -680,8 +803,19 @@
     <div class="memo-modal-content">
 
       <div class="memo-title">
-        메모
+        내역 수정
       </div>
+
+      <label class="amount-field">
+        ¥
+        <input
+          type="number"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          id="amountInput"
+          placeholder="사용 금액"
+        />
+      </label>
 
       <textarea
         class="memo-input"
@@ -699,6 +833,12 @@
       <div class="memo-actions">
 
         <button
+          class="memo-btn memo-delete"
+          onclick="deleteItem()">
+          삭제
+        </button>
+
+        <button
           class="memo-btn memo-cancel"
           onclick="closeMemoModal()">
           취소
@@ -706,7 +846,7 @@
 
         <button
           class="memo-btn memo-save"
-          onclick="saveMemo()">
+          onclick="saveItem()">
           저장
         </button>
 
@@ -729,7 +869,7 @@
         inputmode="numeric"
         pattern="[0-9]*"
         id="budgetInput"
-        placeholder="오늘 예산 입력"
+        placeholder="오늘 예산 입력 (엔)"
         onkeydown="handleBudgetEnter(event)"
       />
 
@@ -741,7 +881,9 @@
 
     </div>
 
-    <div class="battery-wrap">
+    <div
+      class="battery-wrap"
+      id="batteryWrap">
 
       <div class="battery">
         <div
@@ -750,17 +892,25 @@
         </div>
       </div>
 
-      <div
-        class="percent"
-        id="percentText">
-        100%
-      </div>
+      <button
+        class="main-money"
+        onclick="toggleCurrency()">
 
-      <div
-        class="money"
-        id="moneyText">
-        ¥0 / ¥0
-      </div>
+        <span
+          class="percent"
+          id="remainText">
+          <span id="remainAmount">¥0</span><span
+            class="remain-label"
+            id="remainLabel">남음</span>
+        </span>
+
+        <span
+          class="money"
+          id="moneyText">
+          ¥0 / ¥0
+        </span>
+
+      </button>
 
     </div>
 
@@ -771,7 +921,7 @@
         inputmode="numeric"
         pattern="[0-9]*"
         id="expenseInput"
-        placeholder="사용 금액 입력"
+        placeholder="사용 금액 입력 (엔)"
       />
 
     </div>
@@ -840,7 +990,7 @@
   <div class="history-total-wrap">
 
     <div class="history-total-label">
-      총 사용금액
+      오늘 사용금액
     </div>
 
     <button
@@ -863,11 +1013,10 @@
 
   </div>
 
-  <button
-    class="rate-btn"
-    onclick="setExchangeRate()">
-    환율 설정
-  </button>
+  <div
+    class="rate-info"
+    id="rateInfo">
+  </div>
 
     </div>
 
@@ -883,10 +1032,27 @@
     let history =
       JSON.parse(localStorage.getItem("history")) || [];
 
+    // 지금 기록 중인 날짜 (YYYY-MM-DD)
+    let day =
+      localStorage.getItem("day") || getDayKey();
+
+    // 지난 날 기록, 최근 날짜부터: { date, budget, spent, history }
+    let days =
+      JSON.parse(localStorage.getItem("days")) || [];
+
+    // 결제내역에서 펼쳐 둔 지난 날짜
+    const openDays = new Set();
+
     let showKRW = false;
 
+    // 자동으로 받은 환율의 기준일 (YYYY-MM-DD)
+    let rateDate =
+      localStorage.getItem("rateDate") || "";
+
+    // 1엔당 원화. 기준일이 없으면 예전에 직접 입력한 값이라 쓰지 않음
     let yenToKrwRate =
-      Number(localStorage.getItem("yenRate")) || 9.7;
+      (rateDate &&
+        Number(localStorage.getItem("yenRate"))) || 8.2;
 
     let currentMemoItem = null;
       
@@ -895,7 +1061,66 @@
       return `hsl(${hue}, 85%, 50%)`;
     }
 
+    // 새벽 4시 전에 쓴 돈은 전날 지출로 계산
+    function getDayKey(now = new Date()) {
+      const date = new Date(now);
+
+      date.setHours(date.getHours() - 4);
+
+      const month =
+        String(date.getMonth() + 1).padStart(2, "0");
+
+      const dayOfMonth =
+        String(date.getDate()).padStart(2, "0");
+
+      return `${date.getFullYear()}-${month}-${dayOfMonth}`;
+    }
+
+    // 날이 바뀌었으면 어제 기록을 보관하고 같은 예산으로 새로 시작
+    function startNewDayIfNeeded() {
+      const today = getDayKey();
+
+      // 시차 때문에 날짜가 되돌아간 경우에는 그대로 이어서 기록
+      if (today <= day) return;
+
+      if (history.length) {
+        days.unshift({
+          date: day,
+          budget,
+          spent,
+          history
+        });
+      }
+
+      day = today;
+      spent = 0;
+      history = [];
+    }
+
+    function formatMoney(yen) {
+      return showKRW
+        ? `₩${Math.round(
+            yen * yenToKrwRate
+          ).toLocaleString()}`
+        : `¥${yen.toLocaleString()}`;
+    }
+
+    function formatDay(key) {
+      const [year, month, date] =
+        key.split("-").map(Number);
+
+      const weekday =
+        "일월화수목금토"[
+          new Date(year, month - 1, date).getDay()
+        ];
+
+      return `${month}/${date} (${weekday})`;
+    }
+
     function updateUI() {
+      const isOver =
+        budget > 0 && spent > budget;
+
       const remain =
         Math.max(budget - spent, 0);
 
@@ -912,15 +1137,43 @@
       fill.style.background =
         getBatteryColor(percent);
 
+      let amount = remain;
+      let label = "남음";
+
+      if (budget <= 0) {
+        amount = spent;
+        label = "사용";
+      } else if (isOver) {
+        amount = spent - budget;
+        label = "초과";
+      }
+
+      const amountText = formatMoney(amount);
+
       document.getElementById(
-        "percentText"
-      ).innerText =
-        `${Math.round(percent)}%`;
+        "remainAmount"
+      ).innerText = amountText;
+
+      // 원화처럼 긴 금액은 한 줄에 들어가게 글자를 줄임
+      document.getElementById(
+        "remainText"
+      ).style.fontSize =
+        `min(54px, calc((100vw - 100px) / ${amountText.length * 0.58}))`;
+
+      document.getElementById(
+        "remainLabel"
+      ).innerText = label;
+
+      document.getElementById(
+        "batteryWrap"
+      ).classList.toggle("over", isOver);
 
       document.getElementById(
         "moneyText"
       ).innerText =
-        `¥${spent.toLocaleString()} / ¥${budget.toLocaleString()}`;
+        budget > 0
+          ? `${Math.round(percent)}% · ${formatMoney(spent)} / ${formatMoney(budget)}`
+          : "예산을 입력하면 남은 돈이 보여요";
 
       renderHistory();
 
@@ -938,6 +1191,16 @@
         "history",
         JSON.stringify(history)
       );
+
+      localStorage.setItem(
+        "day",
+        day
+      );
+
+      localStorage.setItem(
+        "days",
+        JSON.stringify(days)
+      );
     }
 
     function setBudget() {
@@ -949,11 +1212,20 @@
 
       if (!value) return;
 
-      budget = value;
-      spent = 0;
-      history = [];
-
       input.value = "";
+
+      startNewDayIfNeeded();
+
+      // 사용 금액을 예산 칸에 잘못 넣는 실수 방지
+      if (
+        budget <= 0 ||
+        value === budget ||
+        confirm(
+          `예산을 바꿀까요?\n¥${budget.toLocaleString()} → ¥${value.toLocaleString()}\n지출 기록은 그대로 남아요.`
+        )
+      ) {
+        budget = value;
+      }
 
       updateUI();
     }
@@ -972,6 +1244,8 @@
         Number(input.value);
 
       if (!value) return;
+
+      startNewDayIfNeeded();
 
       spent += value;
 
@@ -1004,7 +1278,7 @@
 
       list.innerHTML = "";
 
-      history.forEach((item) => {
+      const addItem = (item, parent) => {
         const div =
           document.createElement("div");
 
@@ -1055,8 +1329,14 @@
           </div>
         `;
 
-        list.appendChild(div);
-      });
+        parent.appendChild(div);
+      };
+
+      history.forEach(
+        (item) => addItem(item, list)
+      );
+
+      renderPastDays(list, addItem);
 
     const currencyBtn =
       document.getElementById("currencyToggle");
@@ -1082,6 +1362,69 @@
         `${spent.toLocaleString()}`;
     }
 
+    document.getElementById(
+      "rateInfo"
+    ).innerText = getRateText();
+
+    }
+
+    function renderPastDays(list, addItem) {
+      if (!days.length) return;
+
+      const title =
+        document.createElement("div");
+
+      title.className = "past-title";
+      title.innerText = "지난 기록";
+
+      list.appendChild(title);
+
+      days.forEach((past) => {
+        const box =
+          document.createElement("details");
+
+        box.className = "past-day";
+        box.open = openDays.has(past.date);
+
+        box.ontoggle = () => {
+          if (box.open) {
+            openDays.add(past.date);
+          } else {
+            openDays.delete(past.date);
+          }
+        };
+
+        const summary =
+          document.createElement("summary");
+
+        const date =
+          document.createElement("span");
+
+        date.className = "past-date";
+        date.innerText = formatDay(past.date);
+
+        const money =
+          document.createElement("span");
+
+        money.className =
+          past.budget > 0 && past.spent > past.budget
+            ? "past-money over"
+            : "past-money";
+
+        money.innerText =
+          past.budget > 0
+            ? `${formatMoney(past.spent)} / ${formatMoney(past.budget)}`
+            : formatMoney(past.spent);
+
+        summary.append(date, money);
+        box.appendChild(summary);
+
+        past.history.forEach(
+          (item) => addItem(item, box)
+        );
+
+        list.appendChild(box);
+      });
     }
 
     function openModal() {
@@ -1102,7 +1445,7 @@
 
     function resetAll() {
       const ok = confirm(
-        "모든 데이터를 초기화할까요?"
+        "예산, 오늘 지출, 지난 기록을 모두 지울까요?\n지우면 되돌릴 수 없어요."
       );
 
       if (!ok) return;
@@ -1110,48 +1453,65 @@
       budget = 0;
       spent = 0;
       history = [];
+      day = getDayKey();
+      days = [];
 
       localStorage.clear();
 
       updateUI();
+      loadRate();
     }
 
+    startNewDayIfNeeded();
     updateUI();
 
     function toggleCurrency() {
     showKRW = !showKRW;
-    renderHistory();
+    updateUI();
   }
 
-  function setExchangeRate() {
-
-    // 저장은 1엔 기준, 입력과 표시는 100엔 기준
-    const currentPer100 =
-      Number((yenToKrwRate * 100).toFixed(2));
-
-    const input = prompt(
-      `100엔당 원화 환율 입력\n현재: ${currentPer100}`
-    );
-
-    if (!input) return;
+  // 저장은 1엔 기준, 표시는 100엔 기준
+  function getRateText() {
 
     const per100 =
-      Number(input.replace(/,/g, ""));
+      Number((yenToKrwRate * 100).toFixed(2));
 
-    if (!Number.isFinite(per100) || per100 <= 0) {
-      alert("환율은 0보다 큰 숫자로 입력해 주세요.");
-      return;
+    let source = "자동 환율 대기 중";
+
+    if (rateDate) {
+      const [, month, day] = rateDate.split("-");
+      source = `${Number(month)}/${Number(day)} 자동`;
     }
 
-    yenToKrwRate = per100 / 100;
+    return `100엔 = ${per100.toLocaleString()}원 · ${source}`;
+  }
 
-    localStorage.setItem(
-      "yenRate",
-      yenToKrwRate
-    );
+  async function loadRate() {
 
-  renderHistory();
-}
+    try {
+      const res = await fetch(
+        "https://api.frankfurter.dev/v2/rate/jpy/krw"
+      );
+
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const rate = Number(data.rate);
+
+      if (!Number.isFinite(rate) || rate <= 0) return;
+
+      yenToKrwRate = rate;
+      rateDate = data.date || "";
+
+      localStorage.setItem("yenRate", yenToKrwRate);
+      localStorage.setItem("rateDate", rateDate);
+
+      updateUI();
+
+    } catch (error) {
+      // 인터넷이 안 되면 마지막으로 받은 환율을 그대로 사용
+    }
+  }
 
 function undoExpense() {
 
@@ -1189,6 +1549,20 @@ document.addEventListener(
   { passive: false }
 );
 
+// 내역이 속한 날(오늘 또는 지난 날)의 사용 금액을 바꿈
+function changeSpent(item, difference) {
+
+  const past =
+    days.find(past => past.history.includes(item));
+
+  if (past) {
+    past.spent =
+      Math.max(past.spent + difference, 0);
+  } else {
+    spent = Math.max(spent + difference, 0);
+  }
+}
+
 function restoreExpense(item) {
 
    const currencyText =
@@ -1212,7 +1586,7 @@ function restoreExpense(item) {
 
   item.undone = false;
 
-  spent += item.amount;
+  changeSpent(item, item.amount);
 
   updateUI();
 }
@@ -1229,6 +1603,10 @@ function openMemoModal(item) {
 
   input.value = item.memo || "";
 
+  document.getElementById(
+    "amountInput"
+  ).value = item.amount;
+
   updateMemoCounter();
 
   modal.style.display = "flex";
@@ -1243,15 +1621,44 @@ function closeMemoModal() {
   currentMemoItem = null;
 }
 
-function saveMemo() {
+function saveItem() {
 
-  if (!currentMemoItem) return;
+  const item = currentMemoItem;
 
-  const input =
-    document.getElementById("memoInput");
+  if (!item) return;
 
-  currentMemoItem.memo =
-    input.value.trim();
+  const amount =
+    Number(
+      document.getElementById("amountInput").value
+    );
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("금액은 0보다 큰 숫자로 입력해 주세요.");
+    return;
+  }
+
+  changeSpent(item, amount - item.amount);
+
+  item.amount = amount;
+
+  item.memo =
+    document.getElementById("memoInput").value.trim();
+
+  updateUI();
+
+  closeMemoModal();
+}
+
+// 완전히 지우지 않고 "취소됨"으로 남겨서 다시 누르면 복구 가능
+function deleteItem() {
+
+  const item = currentMemoItem;
+
+  if (!item) return;
+
+  item.undone = true;
+
+  changeSpent(item, -item.amount);
 
   updateUI();
 
@@ -1275,6 +1682,22 @@ document.getElementById(
   "input",
   updateMemoCounter
 );
+
+loadRate();
+
+// 앱을 다시 열면 날짜가 바뀌었는지 보고 환율도 새로 받기
+document.addEventListener(
+  "visibilitychange",
+  () => {
+    if (document.hidden) return;
+
+    startNewDayIfNeeded();
+    updateUI();
+    loadRate();
+  }
+);
+
+window.addEventListener("online", loadRate);
 
   </script>
 
