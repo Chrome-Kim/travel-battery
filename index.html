@@ -1125,13 +1125,25 @@
 
   function setExchangeRate() {
 
+    // 저장은 1엔 기준, 입력과 표시는 100엔 기준
+    const currentPer100 =
+      Number((yenToKrwRate * 100).toFixed(2));
+
     const input = prompt(
-      `100엔당 원화 환율 입력\n현재: ${yenToKrwRate}`
+      `100엔당 원화 환율 입력\n현재: ${currentPer100}`
     );
 
     if (!input) return;
 
-    yenToKrwRate = Number(input);
+    const per100 =
+      Number(input.replace(/,/g, ""));
+
+    if (!Number.isFinite(per100) || per100 <= 0) {
+      alert("환율은 0보다 큰 숫자로 입력해 주세요.");
+      return;
+    }
+
+    yenToKrwRate = per100 / 100;
 
     localStorage.setItem(
       "yenRate",
